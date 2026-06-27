@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cybersecurity Lab · Interactive Learning Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0b1120;
+      --card: #020617;
+      --accent: #22c55e;
+      --accent-soft: rgba(34,197,94,0.15);
+      --accent-2: #38bdf8;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --border: #1f2937;
+      --radius: 14px;
+      --shadow-soft: 0 18px 45px rgba(15,23,42,0.9);
+      --shadow-sm: 0 8px 24px rgba(15,23,42,0.8);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0, #020617 45%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 12px 64px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.12), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(34,197,94,0.10), transparent 55%),
+                  #020617;
+      border-radius: 28px;
+      border: 1px solid rgba(148,163,184,0.25);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 20px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(59,130,246,0.18), transparent 60%),
+        radial-gradient(circle at 80% 100%, rgba(34,197,94,0.16), transparent 60%);
+      opacity: 0.8;
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(10px);
+      background: rgba(15,23,42,0.6);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(34,197,94,0.9);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    .progress-card {
+      background: rgba(15,23,42,0.95);
+      border-radius: 16px;
+      border: 1px solid rgba(148,163,184,0.5);
+      padding: 10px 12px;
+      min-width: 250px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.8rem;
+    }
+
+    .progress-top span.label {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .progress-top span.value {
+      font-size: 0.9rem;
+      color: var(--accent-2);
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.9), rgba(15,23,42,1));
+      border: 1px solid rgba(51,65,85,0.9);
+      padding: 1px;
+      overflow: hidden;
+    }
+
+    .progress-inner {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #38bdf8, #a855f7);
+      width: 0%;
+      transition: width 0.4s ease;
+      box-shadow: 0 0 18px rgba(34,197,94,0.9);
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: rgba(15,23,42,0.9);
+      border-radius: 999px;
+      padding: 2px 8px;
+      border: 1px solid rgba(55,65,81,0.9);
+    }
+
+    main {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.4fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: minmax(0,1fr); }
+    }
+
+    .modules {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .module-card {
+      background: rgba(15,23,42,0.95);
+      border-radius: 18px;
+      border: 1px solid rgba(75,85,99,0.9);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-card.completed {
+      border-color: rgba(34,197,94,0.9);
+      box-shadow: 0 0 18px rgba(34,197,94,0.4);
+    }
+
+    .module-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .module-title-block h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .module-index {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      color: var(--muted);
+      border: 1px solid rgba(75,85,99,1);
+    }
+
+    .module-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .module-pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(55,65,81,0.9);
+      color: var(--muted);
+    }
+
+    .module-toggle {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .module-toggle button {
+      background: rgba(15,23,42,0.95);
+      border-radius: 999px;
+      border: 1px solid rgba(75,85,99,0.9);
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .module-toggle button span.icon {
+      font-size: 0.9rem;
+    }
+
+    .module-toggle .status {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .module-toggle .status.done {
+      color: var(--accent);
+    }
+
+    .module-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(31,41,55,0.9);
+      display: none;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .module-body.open { display: block; }
+
+    .module-body h3 {
+      font-size: 0.9rem;
+      margin: 6px 0;
+      color: var(--text);
+    }
+
+    .module-body ul {
+      padding-left: 18px;
+      margin: 4px 0 8px;
+    }
+
+    .module-body li {
+      margin-bottom: 3px;
+    }
+
+    .quiz-block {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: radial-gradient(circle at top, rgba(56,189,248,0.12), rgba(15,23,42,0.95));
+      border: 1px solid rgba(37,99,235,0.7);
+    }
+
+    .quiz-block h4 {
+      margin: 0 0 6px;
+      font-size: 0.86rem;
+      color: var(--accent-2);
+    }
+
+    .quiz-question {
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .quiz-options button {
+      background: rgba(15,23,42,0.9);
+      border-radius: 999px;
+      border: 1px solid rgba(55,65,81,0.9);
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .quiz-options button:hover {
+      background: rgba(15,23,42,1);
+      transform: translateY(-1px);
+    }
+
+    .quiz-options button.correct {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(22,163,74,0.12);
+    }
+
+    .quiz-options button.incorrect {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(248,113,113,0.06);
+    }
+
+    .quiz-feedback {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: rgba(15,23,42,0.95);
+      border-radius: 18px;
+      border: 1px solid rgba(75,85,99,0.9);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chip {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(55,65,81,0.9);
+      color: var(--muted);
+    }
+
+    .checklist {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+
+    .checklist li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(31,41,55,0.9);
+    }
+
+    .checklist li:last-child {
+      border-bottom: none;
+    }
+
+    .checklist span.label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .checklist button {
+      border-radius: 999px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.9);
+      color: var(--muted);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+
+    .checklist button.done {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 1px solid rgba(55,65,81,0.9);
+      font-size: 0.7rem;
+      background: rgba(15,23,42,0.9);
+      margin-left: 4px;
+    }
+
+    .hotkeys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    footer {
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    footer a {
+      color: var(--accent-2);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-block">
+        <h1>
+          Cybersecurity Lab
+          <span class="pill">
+            <span class="pill-dot"></span>
+            Interactive learning · Dezie mode
+          </span>
+        </h1>
+        <p class="subtitle">
+          Work through the modules: cybersecurity fundamentals, network security, application security,
+          ethical hacking basics, tools & labs, and a practice roadmap.
+        </p>
+      </div>
+      <div class="progress-card">
+        <div class="progress-top">
+          <span class="label">Overall progress</span>
+          <span class="value" id="progress-label">0% · 0 / 6 modules</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-inner" id="progress-inner"></div>
+        </div>
+        <div class="tags-row">
+          <span class="tag">Cyber fundamentals</span>
+          <span class="tag">Network security</span>
+          <span class="tag">Application security</span>
+          <span class="tag">Ethical hacking</span>
+          <span class="tag">Labs & roadmap</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="modules">
+        <!-- Module 1: Cybersecurity fundamentals -->
+        <article class="module-card" data-module="1">
+          <div class="module-header">
+            <div class="module-title-block">
+              <h2>
+                <span class="module-index">01</span>
+                Cybersecurity fundamentals
+              </h2>
+              <div class="module-meta">
+                <span class="module-pill">Core concepts</span>
+                <span class="module-pill">10–15 min</span>
+              </div>
+            </div>
+            <div class="module-toggle">
+              <button class="toggle-btn">
+                <span class="icon">▾</span>
+                Open
+              </button>
+              <span class="status">Not completed</span>
+            </div>
+          </div>
+          <div class="module-body">
+            <h3>Key ideas</h3>
+            <ul>
+              <li>Cybersecurity is about protecting information and systems from unauthorized access, use, disclosure, disruption, modification, or destruction.[web:23][web:32]</li>
+              <li>The CIA triad captures three core goals: confidentiality (only authorized access), integrity (accuracy and trustworthiness), and availability (systems and data are accessible when needed).[web:27][web:30]</li>
+              <li>Basic terms: asset (something valuable), threat (possible cause of harm), vulnerability (weakness), and risk (likelihood and impact when a threat exploits a vulnerability).[web:30][web:32]</li>
+              <li>Security is a process, not a one‑time product; it combines people, processes, and technology.[web:23][web:27]</li>
+            </ul>
+
+            <h3>Mini exercise</h3>
+            <p>
+              Pick a system you use daily (email, banking, social media). For each part of the CIA triad,
+              write down one example of what could go wrong and one control that could protect it.
+            </p>
+
+            <div class="quiz-block" data-quiz="1">
+              <h4>Quick check · CIA triad</h4>
+              <div class="quiz-question">
+                Which option best describes the CIA triad in cybersecurity?
+              </div>
+              <div class="quiz-options">
+                <button data-correct="false">Confidentiality, isolation, anonymity</button>
+                <button data-correct="true">Confidentiality, integrity, availability</button>
+                <button data-correct="false">Compliance, identity, authentication</button>
+                <button data-correct="false">Confidentiality, intrusion, alerting</button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Module 2: Network security -->
+        <article class="module-card" data-module="2">
+          <div class="module-header">
+            <div class="module-title-block">
+              <h2>
+                <span class="module-index">02</span>
+                Networking & network security
+              </h2>
+              <div class="module-meta">
+                <span class="module-pill">Network layer</span>
+                <span class="module-pill">20–30 min</span>
+              </div>
+            </div>
+            <div class="module-toggle">
+              <button class="toggle-btn">
+                <span class="icon">▾</span>
+                Open
+              </button>
+              <span class="status">Not completed</span>
+            </div>
+          </div>
+          <div class="module-body">
+            <h3>Key ideas</h3>
+            <ul>
+              <li>Network security protects the integrity, confidentiality, and availability of data as it moves across networks.[web:27][web:30]</li>
+              <li>Understanding IP addressing, TCP/UDP, ports, and the OSI model helps you see where different attacks and defenses sit.[web:24][web:31]</li>
+              <li>Common defenses: firewalls, VPNs, access control lists (ACLs), intrusion detection/prevention systems (IDS/IPS), and network segmentation (VLANs, micro‑segmentation).[web:24][web:27]</li>
+              <li>Common network attacks: DoS/DDoS, port scanning, ARP spoofing, DNS poisoning, man‑in‑the‑middle, and rogue Wi‑Fi access points.[web:24][web:27][web:30]</li>
+            </ul>
+
+            <h3>Mini exercise</h3>
+            <p>
+              Sketch a simple network: internet → router/firewall → internal LAN with a web server and a database.
+              Mark where you would place a firewall, where a VPN might terminate, and where an IDS/IPS sensor could sit.
+            </p>
+
+            <div class="quiz-block" data-quiz="2">
+              <h4>Quick check · Network devices</h4>
+              <div class="quiz-question">
+                Which device is primarily responsible for enforcing security policies by filtering traffic based on rules?
+              </div>
+              <div class="quiz-options">
+                <button data-correct="false">Network switch</button>
+                <button data-correct="true">Firewall</button>
+                <button data-correct="false">Unmanaged hub</button>
+                <button data-correct="false">Network printer</button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Module 3: Application security -->
+        <article class="module-card" data-module="3">
+          <div class="module-header">
+            <div class="module-title-block">
+              <h2>
+                <span class="module-index">03</span>
+                Application security (AppSec)
+              </h2>
+              <div class="module-meta">
+                <span class="module-pill">Code & web apps</span>
+                <span class="module-pill">20–30 min</span>
+              </div>
+            </div>
+            <div class="module-toggle">
+              <button class="toggle-btn">
+                <span class="icon">▾</span>
+                Open
+              </button>
+              <span class="status">Not completed</span>
+            </div>
+          </div>
+          <div class="module-body">
+            <h3>Key ideas</h3>
+            <ul>
+              <li>Application security focuses on building and running software in a way that resists attacks, especially on web and mobile apps.[web:23][web:25]</li>
+              <li>Common web vulnerabilities often summarized by the OWASP Top 10 include injection (e.g., SQL injection), broken authentication, cross‑site scripting (XSS), insecure direct object references, and misconfigurations.[web:23][web:25]</li>
+              <li>Core defensive practices: input validation and sanitization, proper authentication and session management, least privilege, secure configuration, and regular patching.[web:23][web:32]</li>
+              <li>Threat modeling and secure SDLC practices help catch issues early, before code is deployed.[web:23][web:32]</li>
+            </ul>
+
+            <h3>Mini exercise</h3>
+            <p>
+              Take a simple login form (username + password). List three things that could go wrong (e.g., SQL injection, weak password storage),
+              and one mitigation for each (e.g., parameterized queries, hashing with salt).
+            </p>
+
+            <div class="quiz-block" data-quiz="3">
+              <h4>Quick check · Input handling</h4>
+              <div class="quiz-question">
+                Which practice best helps prevent injection attacks in web applications?
+              </div>
+              <div class="quiz-options">
+                <button data-correct="false">Building all queries by string concatenation</button>
+                <button data-correct="true">Using parameterized queries or prepared statements</button>
+                <button data-correct="false">Trusting all input from internal users</button>
+                <button data-correct="false">Disabling HTTPS for performance</button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Module 4: Ethical hacking -->
+        <article class="module-card" data-module="4">
+          <div class="module-header">
+            <div class="module-title-block">
+              <h2>
+                <span class="module-index">04</span>
+                Ethical hacking fundamentals
+              </h2>
+              <div class="module-meta">
+                <span class="module-pill">Offense for defense</span>
+                <span class="module-pill">20–30 min</span>
+              </div>
+            </div>
+            <div class="module-toggle">
+              <button class="toggle-btn">
+                <span class="icon">▾</span>
+                Open
+              </button>
+              <span class="status">Not completed</span>
+            </div>
+          </div>
+          <div class="module-body">
+            <h3>Key ideas</h3>
+            <ul>
+              <li>Ethical hacking (penetration testing) uses hacking techniques with proper permission to identify and help fix vulnerabilities.[web:25][web:28][web:31]</li>
+              <li>Hacker “hats”: black‑hat (malicious), white‑hat (authorized, defensive goal), and grey‑hat (in‑between, often unapproved).[web:26][web:32]</li>
+              <li>Five basic phases of ethical hacking: reconnaissance, scanning, gaining access, maintaining access, and covering tracks/reporting.[web:28][web:31]</li>
+              <li>Legal and ethical boundaries are critical; testing without explicit authorization is usually illegal and against codes of conduct.[web:25][web:32]</li>
+            </ul>
+
+            <h3>Mini exercise</h3>
+            <p>
+              Imagine you have written permission to test a small web app.
+              Outline how you would perform reconnaissance and scanning without touching any production‑critical parts of the system.
+            </p>
+
+            <div class="quiz-block" data-quiz="4">
+              <h4>Quick check · Ethics</h4>
+              <div class="quiz-question">
+                What makes hacking “ethical” in the context of cybersecurity?
+              </div>
+              <div class="quiz-options">
+                <button data-correct="false">Only targeting systems with weak passwords</button>
+                <button data-correct="true">Having explicit authorization and reporting findings to improve security</button>
+                <button data-correct="false">Never documenting what you did</button>
+                <button data-correct="false">Using only free tools</button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Module 5: Tools & labs -->
+        <article class="module-card" data-module="5">
+          <div class="module-header">
+            <div class="module-title-block">
+              <h2>
+                <span class="module-index">05</span>
+                Tools, platforms & lab setup
+              </h2>
+              <div class="module-meta">
+                <span class="module-pill">Hands‑on</span>
+                <span class="module-pill">20–40 min</span>
+              </div>
+            </div>
+            <div class="module-toggle">
+              <button class="toggle-btn">
+                <span class="icon">▾</span>
+                Open
+              </button>
+              <span class="status">Not completed</span>
+            </div>
+          </div>
+          <div class="module-body">
+            <h3>Key ideas</h3>
+            <ul>
+              <li>For safe practice, use virtual machines (VirtualBox/VMware), a Kali Linux VM, and intentionally vulnerable targets.[web:31][web:29]</li>
+              <li>Common tools: Nmap (scanning), Wireshark (packet capture), Burp Suite (web testing), Metasploit (exploitation framework).[web:31][web:28]</li>
+              <li>Online platforms like TryHackMe, Hack The Box, and similar sites provide guided labs and CTF‑style challenges.[web:26][web:28][web:29]</li>
+              <li>Good note‑taking (screenshots, commands, findings) is essential for both learning and professional reporting.[web:31][web:32]</li>
+            </ul>
+
+            <h3>Mini exercise</h3>
+            <p>
+              Plan a minimal home lab:
+              which hypervisor will you use, which VMs (e.g., one Kali, one target), and which two tools will you learn first (e.g., Nmap + Wireshark)?
+            </p>
+
+            <div class="quiz-block" data-quiz="5">
+              <h4>Quick check · Safe practice</h4>
+              <div class="quiz-question">
+                What is the safest environment to start practicing ethical hacking techniques?
+              </div>
+              <div class="quiz-options">
+                <button data-correct="false">Random servers found on the internet</button>
+                <button data-correct="true">A personal lab with virtual machines and intentionally vulnerable targets</button>
+                <button data-correct="false">Any company network you can access from work</button>
+                <button data-correct="false">Public Wi‑Fi networks without permission</button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Module 6: Roadmap -->
+        <article class="module-card" data-module="6">
+          <div class="module-header">
+            <div class="module-title-block">
+              <h2>
+                <span class="module-index">06</span>
+                Roadmap & specialization
+              </h2>
+              <div class="module-meta">
+                <span class="module-pill">Career & practice</span>
+                <span class="module-pill">20–30 min</span>
+              </div>
+            </div>
+            <div class="module-toggle">
+              <button class="toggle-btn">
+                <span class="icon">▾</span>
+                Open
+              </button>
+              <span class="status">Not completed</span>
+            </div>
+          </div>
+          <div class="module-body">
+            <h3>Key ideas</h3>
+            <ul>
+              <li>Typical path: IT & networking fundamentals → Security+‑level knowledge → specialize in blue team (defense), red team (offense), or AppSec.[web:23][web:29][web:32]</li>
+              <li>Blue team: monitoring, incident response, SOC work, SIEM, log analysis, hardening systems.[web:26][web:32]</li>
+              <li>Red team: penetration testing, exploit development, adversary simulation, advanced offensive techniques.[web:28][web:31]</li>
+              <li>Useful certifications at different stages include CompTIA Security+, CEH, OSCP, and more advanced options like CISSP or CISM with experience.[web:29][web:28][web:32]</li>
+            </ul>
+
+            <h3>Mini exercise</h3>
+            <p>
+              Given your current skills, choose a short‑term goal (e.g., “prepare for Security+ level knowledge in 6 months” or
+              “complete X rooms on TryHackMe”) and outline weekly practice blocks to reach it.
+            </p>
+
+            <div class="quiz-block" data-quiz="6">
+              <h4>Quick check · Focus</h4>
+              <div class="quiz-question">
+                Which combination best describes blue team vs red team work?
+              </div>
+              <div class="quiz-options">
+                <button data-correct="false">Blue team attacks systems; red team only manages firewalls</button>
+                <button data-correct="true">Blue team focuses on defense and monitoring; red team focuses on offense and simulated attacks</button>
+                <button data-correct="false">Both only write policies and never touch tools</button>
+                <button data-correct="false">Blue team is non‑technical; red team is purely legal</button>
+              </div>
+              <div class="quiz-feedback"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="card">
+          <h3>
+            Session checklist
+            <span class="chip">Conceptual first</span>
+          </h3>
+          <ul class="checklist">
+            <li>
+              <span class="label">Explain the CIA triad</span>
+              <button data-check="1">Mark</button>
+            </li>
+            <li>
+              <span class="label">Describe basic network defenses</span>
+              <button data-check="2">Mark</button>
+            </li>
+            <li>
+              <span class="label">List common web app flaws</span>
+              <button data-check="3">Mark</button>
+            </li>
+            <li>
+              <span class="label">Summarize ethical hacking phases</span>
+              <button data-check="4">Mark</button>
+            </li>
+            <li>
+              <span class="label">Plan a small cyber lab</span>
+              <button data-check="5">Mark</button>
+            </li>
+            <li>
+              <span class="label">Choose an initial specialization</span>
+              <button data-check="6">Mark</button>
+            </li>
+          </ul>
+          <p class="note">
+            Don’t tick an item until you could teach it to another student without notes.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>
+            Hotkeys & tips
+            <span class="chip">Flow</span>
+          </h3>
+          <div class="hotkeys">
+            <span><span class="kbd">1–6</span> toggle modules</span>
+            <span><span class="kbd">R</span> reset progress</span>
+          </div>
+          <p class="note">
+            Combine this with real courses and labs:
+            for example, follow a beginner cybersecurity roadmap in parallel with these modules.[web:23][web:26][web:32]
+          </p>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      Designed for step‑by‑step, active learning. Expand, think, answer, then build your own labs and tools.
+    </footer>
+  </div>
+
+  <script>
+    // Module toggles & completion tracking
+    const moduleCards = document.querySelectorAll(".module-card");
+    const progressInner = document.getElementById("progress-inner");
+    const progressLabel = document.getElementById("progress-label");
+
+    function updateProgress() {
+      const total = moduleCards.length;
+      let completed = 0;
+      moduleCards.forEach(card => {
+        if (card.classList.contains("completed")) completed++;
+      });
+      const pct = Math.round((completed / total) * 100);
+      progressInner.style.width = pct + "%";
+      progressLabel.textContent = pct + "% · " + completed + " / " + total + " modules";
+    }
+
+    moduleCards.forEach(card => {
+      const toggleBtn = card.querySelector(".toggle-btn");
+      const body = card.querySelector(".module-body");
+      const status = card.querySelector(".status");
+
+      toggleBtn.addEventListener("click", () => {
+        const open = body.classList.toggle("open");
+        toggleBtn.querySelector(".icon").textContent = open ? "▴" : "▾";
+        toggleBtn.lastChild.textContent = open ? " Close" : " Open";
+      });
+
+      card.dataset.completed = "false";
+    });
+
+    // Quiz logic
+    const quizBlocks = document.querySelectorAll(".quiz-block");
+    quizBlocks.forEach(quiz => {
+      const options = quiz.querySelectorAll(".quiz-options button");
+      const feedback = quiz.querySelector(".quiz-feedback");
+
+      options.forEach(btn => {
+        btn.addEventListener("click", () => {
+          options.forEach(o => {
+            o.classList.remove("correct", "incorrect");
+          });
+          const correct = btn.dataset.correct === "true";
+          if (correct) {
+            btn.classList.add("correct");
+            feedback.textContent = "Nice — that’s the right idea. Now try to explain why in your own words.";
+          } else {
+            btn.classList.add("incorrect");
+            feedback.textContent = "Not quite. Re‑read the key ideas and compare the options carefully.";
+          }
+
+          if (correct) {
+            const moduleCard = quiz.closest(".module-card");
+            if (moduleCard && moduleCard.dataset.completed !== "true") {
+              moduleCard.dataset.completed = "true";
+              moduleCard.classList.add("completed");
+              const status = moduleCard.querySelector(".status");
+              if (status) {
+                status.textContent = "Completed";
+                status.classList.add("done");
+              }
+              updateProgress();
+            }
+          }
+        });
+      });
+    });
+
+    // Checklist buttons
+    const checklistButtons = document.querySelectorAll(".checklist button");
+    checklistButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("done");
+        btn.textContent = btn.classList.contains("done") ? "Done" : "Mark";
+      });
+    });
+
+    // Keyboard shortcuts: 1–6 toggle modules, R resets progress
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      const num = parseInt(e.key, 10);
+      if (num >= 1 && num <= 6) {
+        const card = document.querySelector('.module-card[data-module="' + num + '"]');
+        if (!card) return;
+        const body = card.querySelector(".module-body");
+        const toggleBtn = card.querySelector(".toggle-btn");
+        const open = body.classList.toggle("open");
+        toggleBtn.querySelector(".icon").textContent = open ? "▴" : "▾";
+        toggleBtn.lastChild.textContent = open ? " Close" : " Open";
+      } else if (e.key.toLowerCase() === "r") {
+        moduleCards.forEach(card => {
+          card.classList.remove("completed");
+          card.dataset.completed = "false";
+          const status = card.querySelector(".status");
+          if (status) {
+            status.textContent = "Not completed";
+            status.classList.remove("done");
+          }
+        });
+        updateProgress();
+        checklistButtons.forEach(btn => {
+          btn.classList.remove("done");
+          btn.textContent = "Mark";
+        });
+      }
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
